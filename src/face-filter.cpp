@@ -48,7 +48,7 @@ struct face_filter {
 
 static const char *face_filter_name(void *)
 {
-    return "Face Camera Beauty";
+    return "人像美颜（Face Camera Beauty）";
 }
 
 static void *face_filter_create(obs_data_t *, obs_source_t *source)
@@ -112,35 +112,35 @@ static void face_filter_update(void *data, obs_data_t *settings)
 static obs_properties_t *face_filter_properties(void *)
 {
     obs_properties_t *props = obs_properties_create();
-    obs_properties_add_float_slider(props, "smooth", "Skin smoothing", 0.0, 1.0, 0.01);
-    obs_properties_add_float_slider(props, "slim", "Face slimming", 0.0, 1.0, 0.01);
-    obs_properties_add_float_slider(props, "blur", "Background blur", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(props, "smooth", "磨皮", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(props, "slim", "瘦脸", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(props, "blur", "背景虚化", 0.0, 1.0, 0.01);
 
     obs_properties_t *skin = obs_properties_create();
-    obs_properties_add_float_slider(skin, "skin_bright", "Skin brightness", -1.0, 1.0, 0.01);
-    obs_properties_add_float_slider(skin, "skin_warmth", "Skin warmth", -1.0, 1.0, 0.01);
-    obs_properties_add_group(props, "skin", "Skin", OBS_GROUP_NORMAL, skin);
+    obs_properties_add_float_slider(skin, "skin_bright", "肤色亮度", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(skin, "skin_warmth", "肤色暖度", -1.0, 1.0, 0.01);
+    obs_properties_add_group(props, "skin", "美肤", OBS_GROUP_NORMAL, skin);
 
     obs_properties_t *shape = obs_properties_create();
-    obs_properties_add_float_slider(shape, "slim", "Face slimming", 0.0, 1.0, 0.01);
-    obs_properties_add_float_slider(shape, "chin", "Chin", -1.0, 1.0, 0.01);
-    obs_properties_add_float_slider(shape, "forehead", "Forehead", -1.0, 1.0, 0.01);
-    obs_properties_add_float_slider(shape, "nose", "Nose slimming", 0.0, 1.0, 0.01);
-    obs_properties_add_float_slider(shape, "eye", "Eye enlargement", 0.0, 1.0, 0.01);
-    obs_properties_add_group(props, "shape", "Face shape", OBS_GROUP_NORMAL, shape);
+    obs_properties_add_float_slider(shape, "slim", "瘦脸", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "chin", "下巴", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "forehead", "额头", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "nose", "瘦鼻", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "eye", "大眼", 0.0, 1.0, 0.01);
+    obs_properties_add_group(props, "shape", "美型", OBS_GROUP_NORMAL, shape);
 
     obs_properties_t *color = obs_properties_create();
-    obs_properties_add_float_slider(color, "color", "Exposure", -1.0, 1.0, 0.01);
-    obs_properties_add_float_slider(color, "saturation", "Saturation", -1.0, 1.0, 0.01);
-    obs_properties_add_float_slider(color, "contrast", "Contrast", -1.0, 1.0, 0.01);
-    obs_properties_add_group(props, "color", "Color", OBS_GROUP_NORMAL, color);
+    obs_properties_add_float_slider(color, "color", "曝光", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(color, "saturation", "饱和度", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(color, "contrast", "对比度", -1.0, 1.0, 0.01);
+    obs_properties_add_group(props, "color", "调色", OBS_GROUP_NORMAL, color);
 
     obs_properties_t *face = obs_properties_create();
-    obs_properties_add_float_slider(face, "center_x", "Face center X", 0.0, 1.0, 0.01);
-    obs_properties_add_float_slider(face, "center_y", "Face center Y", 0.0, 1.0, 0.01);
-    obs_properties_add_float_slider(face, "radius", "Face radius", 0.08, 0.48, 0.01);
-    obs_properties_add_float_slider(face, "aspect", "Face aspect", 0.7, 2.0, 0.01);
-    obs_properties_add_group(props, "face_region", "Face region", OBS_GROUP_NORMAL, face);
+    obs_properties_add_float_slider(face, "center_x", "人脸中心 X", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(face, "center_y", "人脸中心 Y", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(face, "radius", "人脸范围", 0.08, 0.48, 0.01);
+    obs_properties_add_float_slider(face, "aspect", "人脸比例", 0.7, 2.0, 0.01);
+    obs_properties_add_group(props, "face_region", "人脸区域（手动）", OBS_GROUP_NORMAL, face);
     return props;
 }
 
