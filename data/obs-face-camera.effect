@@ -1,0 +1,58 @@
+uniform_texture2d image;
+uniform float smooth_amount;
+uniform float slim_amount;
+uniform float background_blur;
+uniform float2 face_center;
+uniform float face_radius;
+uniform float face_aspect;
+
+sampler_state linear_sampler {
+    Filter = Linear;
+    AddressU = Clamp;
+    AddressV = Clamp;
+};
+
+struct VertData { float4 pos : POSITION; float2 uv : TEXCOORD0; };
+
+VertData VSDefault(VertData v) { return v; }
+
+float face_mask(float2 uv)
+{
+    float2 p = uv - face_center;
+    p.y *= face_aspect;
+    float d = length(p) / max(face_radius, 0.001);
+    return 1.0 - smoothstep(0.78, 1.05, d);
+}
+
+float4 blur9(float2 uv, float2 px)
+{
+    float4 c = tex2D(image, uv) * 0.20;
+    c += tex2D(image, uv + px * float2( 1,  0)) * 0.12;
+    c += tex2D(image, uv + px * float2(-1,  0)) * 0.12;
+    c += tex2D(image, uv + px * float2( 0,  1)) * 0.12;
+    c += tex2D(image, uv + px * float2( 0, -1)) * 0.12;
+    c += tex2D(image, uv + px * float2( 1,  1)) * 0.085;
+    c += tex2D(image, uv + px * float2(-1,  1)) * 0.085;
+    c += tex2D(image, uv + px * float2( 1, -1)) * 0.085;
+    c += tex2D(image, uv + px * float2(-1, -1)) * 0.085;
+    return c;
+}
+
+float4 PSDraw(VertData v) : TARGET
+{
+    float2 uv = v.uv;
+    float mask = face_mask(uv);
+    float2 p = uv - face_center;
+    float dist = length(p);
+    float warp = slim_amount * mask * smoothstep(face_radius * 1.15, 0.0, dist) * 0.16;
+    uv = face_center + p * (1.0 + warp);
+
+    float4 source = tex2D(image, uv);
+    float2 px = float2(1.0 / 1920.0, 1.0 / 1080.0) * (1.0 + background_blur * 5.0);
+    float4 softened = blur9(uv, px);
+    float4 beauty = lerp(source, softened, smooth_amount * mask);
+    float4 background = blur9(v.uv, px * 1.5);
+    return lerp(beauty, background, background_blur * (1.0 - mask));
+}
+
+technique Draw { pass { vertex_shader = VSDefault(v); pixel_shader = PSDraw(v); } }
