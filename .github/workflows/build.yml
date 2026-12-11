@@ -20,6 +20,8 @@ jobs:
           cp "$RUNNER_TEMP/obs-plugintemplate/CMakePresets.json" "$GITHUB_WORKSPACE/CMakePresets.json"
           cp -R "$RUNNER_TEMP/obs-plugintemplate/.github/scripts" "$GITHUB_WORKSPACE/.github/scripts"
           sed -i '' 's/"arm64;x86_64"/"arm64"/' CMakePresets.json
+          sed -i '' 's/"ENABLE_FRONTEND_API": false/"ENABLE_FRONTEND_API": true/' CMakePresets.json
+          sed -i '' 's/"ENABLE_QT": false/"ENABLE_QT": true/' CMakePresets.json
       - name: Build plugin
         shell: zsh --no-rcs --errexit --pipefail {0}
         env: {CI: "true"}
@@ -38,6 +40,8 @@ jobs:
           Copy-Item "$env:RUNNER_TEMP/obs-plugintemplate/cmake" "$env:GITHUB_WORKSPACE/cmake" -Recurse
           Copy-Item "$env:RUNNER_TEMP/obs-plugintemplate/CMakePresets.json" "$env:GITHUB_WORKSPACE/CMakePresets.json"
           Copy-Item "$env:RUNNER_TEMP/obs-plugintemplate/.github/scripts" "$env:GITHUB_WORKSPACE/.github/scripts" -Recurse
+          (Get-Content CMakePresets.json) -replace '"ENABLE_FRONTEND_API": false','"ENABLE_FRONTEND_API": true' | Set-Content CMakePresets.json
+          (Get-Content CMakePresets.json) -replace '"ENABLE_QT": false','"ENABLE_QT": true' | Set-Content CMakePresets.json
       - name: Build plugin
         shell: pwsh
         run: .github/scripts/Build-Windows.ps1 -Target x64 -Configuration RelWithDebInfo
