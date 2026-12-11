@@ -68,9 +68,9 @@ float4 PSDraw(VertData v) : TARGET
     uv = lerp(uv, face_center + (uv - face_center) * (1.0 + eye_amount * eye_mask * 0.08), eye_mask);
 
     float4 source = tex2D(image, uv);
-    float2 px = float2(1.0 / 1920.0, 1.0 / 1080.0) * (1.0 + background_blur * 5.0);
+    float2 px = float2(1.0 / 640.0, 1.0 / 360.0) * (1.0 + background_blur * 2.5);
     float4 softened = blur9(uv, px);
-    float4 beauty = lerp(source, softened, smooth_amount * mask * 1.35);
+    float4 beauty = lerp(source, softened, saturate(smooth_amount * 1.8) * mask);
     beauty.rgb += skin_bright * mask * 0.12;
     beauty.r += skin_warmth * mask * 0.025;
     beauty.b -= skin_warmth * mask * 0.018;
@@ -78,8 +78,8 @@ float4 PSDraw(VertData v) : TARGET
     float luminance = dot(beauty.rgb, float3(0.299, 0.587, 0.114));
     beauty.rgb = lerp(float3(luminance, luminance, luminance), beauty.rgb, 1.0 + saturation_amount);
     beauty.rgb = (beauty.rgb - 0.5) * (1.0 + contrast_amount) + 0.5;
-    float4 background = blur9(v.uv, px * 3.0);
-    return lerp(beauty, background, saturate(background_blur * 1.35) * (1.0 - mask));
+    float4 background = blur9(v.uv, px * 2.5);
+    return lerp(beauty, background, saturate(background_blur * 1.8) * (1.0 - mask));
 }
 
 technique Draw { pass { vertex_shader = VSDefault(v); pixel_shader = PSDraw(v); } }

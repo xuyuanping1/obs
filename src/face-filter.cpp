@@ -146,9 +146,9 @@ static obs_properties_t *face_filter_properties(void *)
 
 static void face_filter_defaults(obs_data_t *settings)
 {
-    obs_data_set_default_double(settings, "smooth", 0.35);
-    obs_data_set_default_double(settings, "slim", 0.20);
-    obs_data_set_default_double(settings, "blur", 0.35);
+    obs_data_set_default_double(settings, "smooth", 0.60);
+    obs_data_set_default_double(settings, "slim", 0.35);
+    obs_data_set_default_double(settings, "blur", 0.55);
     obs_data_set_default_double(settings, "center_x", 0.50);
     obs_data_set_default_double(settings, "center_y", 0.42);
     obs_data_set_default_double(settings, "radius", 0.22);
