@@ -1,2 +1,0 @@
-{"level":30,"time":1796970790478,"pid":44436,"hostname":"pengdeMacBook-Air.local","msg":"config>{\"host\":\"10.10.10.229\",\"user\":\"root\",\"password\":\"******\",\"database\":\"gmp\",\"port\":30306}"}
-{"level":30,"time":1796970790478,"pid":44436,"hostname":"pengdeMacBook-Air.local","msg":"MySQL MCP server running on stdio"}

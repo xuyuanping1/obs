@@ -5,6 +5,15 @@ uniform float background_blur;
 uniform float2 face_center;
 uniform float face_radius;
 uniform float face_aspect;
+uniform float skin_bright;
+uniform float skin_warmth;
+uniform float eye_amount;
+uniform float nose_amount;
+uniform float chin_amount;
+uniform float forehead_amount;
+uniform float color_amount;
+uniform float saturation_amount;
+uniform float contrast_amount;
 
 sampler_state linear_sampler {
     Filter = Linear;
@@ -45,12 +54,30 @@ float4 PSDraw(VertData v) : TARGET
     float2 p = uv - face_center;
     float dist = length(p);
     float warp = slim_amount * mask * smoothstep(face_radius * 1.15, 0.0, dist) * 0.16;
+    float upper = 1.0 - smoothstep(face_center.y - face_radius * 0.9, face_center.y - face_radius * 0.15, uv.y);
+    float lower = smoothstep(face_center.y + face_radius * 0.15, face_center.y + face_radius * 0.9, uv.y);
     uv = face_center + p * (1.0 + warp);
+    uv.y += chin_amount * lower * mask * 0.035;
+    uv.y -= forehead_amount * upper * mask * 0.025;
+    uv.x += nose_amount * mask * smoothstep(face_radius * 0.35, 0.0, abs(p.x)) * 0.012 * sign(p.x);
+
+    float2 left_eye = face_center + float2(-face_radius * 0.42, -face_radius * 0.18);
+    float2 right_eye = face_center + float2(face_radius * 0.42, -face_radius * 0.18);
+    float eye_mask = max(1.0 - smoothstep(face_radius * 0.16, face_radius * 0.27, length(uv - left_eye)),
+                         1.0 - smoothstep(face_radius * 0.16, face_radius * 0.27, length(uv - right_eye)));
+    uv = lerp(uv, face_center + (uv - face_center) * (1.0 + eye_amount * eye_mask * 0.08), eye_mask);
 
     float4 source = tex2D(image, uv);
     float2 px = float2(1.0 / 1920.0, 1.0 / 1080.0) * (1.0 + background_blur * 5.0);
     float4 softened = blur9(uv, px);
     float4 beauty = lerp(source, softened, smooth_amount * mask);
+    beauty.rgb += skin_bright * mask * 0.12;
+    beauty.r += skin_warmth * mask * 0.025;
+    beauty.b -= skin_warmth * mask * 0.018;
+    beauty.rgb += color_amount * 0.08;
+    float luminance = dot(beauty.rgb, float3(0.299, 0.587, 0.114));
+    beauty.rgb = lerp(float3(luminance, luminance, luminance), beauty.rgb, 1.0 + saturation_amount);
+    beauty.rgb = (beauty.rgb - 0.5) * (1.0 + contrast_amount) + 0.5;
     float4 background = blur9(v.uv, px * 1.5);
     return lerp(beauty, background, background_blur * (1.0 - mask));
 }

@@ -27,4 +27,5 @@ endif()
 
 install(TARGETS obs-face-camera LIBRARY DESTINATION "obs-plugins/64bit" RUNTIME DESTINATION "obs-plugins/64bit")
 install(FILES data/locale/en-US.ini DESTINATION "data/obs-plugins/obs-face-camera/locale")
+install(FILES data/locale/zh-CN.ini DESTINATION "data/obs-plugins/obs-face-camera/locale")
 install(FILES data/obs-face-camera.effect DESTINATION "data/obs-plugins/obs-face-camera")

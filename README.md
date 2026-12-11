@@ -8,8 +8,14 @@ The first release is dependency free and runs on the OBS graphics backend. It pr
 - face slimming (a subtle radial warp)
 - background blur (multi-sample blur outside the configured face region)
 - adjustable face center, radius, and aspect ratio
+- face-shape controls for eye enlargement, nose slimming, chin, and forehead
+- skin brightness/warmth and exposure, saturation, and contrast controls
 
 The face region is intentionally explicit in this MVP. A landmark provider can be added behind the same shader parameters later (MediaPipe, Vision, or another detector) without changing the OBS integration.
+
+The current controls are the first rendering layer for the broader feature set:
+makeup and stickers will use the same face-region/landmark coordinates, while
+body reshaping and background replacement will use a person-segmentation mask.
 
 ## Build
 

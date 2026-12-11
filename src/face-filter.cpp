@@ -19,6 +19,15 @@ struct face_filter {
     gs_eparam_t *face_center_param = nullptr;
     gs_eparam_t *face_radius_param = nullptr;
     gs_eparam_t *face_aspect_param = nullptr;
+    gs_eparam_t *skin_bright_param = nullptr;
+    gs_eparam_t *skin_warmth_param = nullptr;
+    gs_eparam_t *eye_param = nullptr;
+    gs_eparam_t *nose_param = nullptr;
+    gs_eparam_t *chin_param = nullptr;
+    gs_eparam_t *forehead_param = nullptr;
+    gs_eparam_t *color_param = nullptr;
+    gs_eparam_t *saturation_param = nullptr;
+    gs_eparam_t *contrast_param = nullptr;
     float smooth = 0.35f;
     float slim = 0.20f;
     float blur = 0.35f;
@@ -26,6 +35,15 @@ struct face_filter {
     float center_y = 0.42f;
     float radius = 0.22f;
     float aspect = 1.25f;
+    float skin_bright = 0.0f;
+    float skin_warmth = 0.0f;
+    float eye = 0.0f;
+    float nose = 0.0f;
+    float chin = 0.0f;
+    float forehead = 0.0f;
+    float color = 0.0f;
+    float saturation = 0.0f;
+    float contrast = 0.0f;
 };
 
 static const char *face_filter_name(void *)
@@ -49,6 +67,15 @@ static void *face_filter_create(obs_data_t *settings, obs_source_t *source)
         filter->face_center_param = gs_effect_get_param_by_name(filter->effect, "face_center");
         filter->face_radius_param = gs_effect_get_param_by_name(filter->effect, "face_radius");
         filter->face_aspect_param = gs_effect_get_param_by_name(filter->effect, "face_aspect");
+        filter->skin_bright_param = gs_effect_get_param_by_name(filter->effect, "skin_bright");
+        filter->skin_warmth_param = gs_effect_get_param_by_name(filter->effect, "skin_warmth");
+        filter->eye_param = gs_effect_get_param_by_name(filter->effect, "eye_amount");
+        filter->nose_param = gs_effect_get_param_by_name(filter->effect, "nose_amount");
+        filter->chin_param = gs_effect_get_param_by_name(filter->effect, "chin_amount");
+        filter->forehead_param = gs_effect_get_param_by_name(filter->effect, "forehead_amount");
+        filter->color_param = gs_effect_get_param_by_name(filter->effect, "color_amount");
+        filter->saturation_param = gs_effect_get_param_by_name(filter->effect, "saturation_amount");
+        filter->contrast_param = gs_effect_get_param_by_name(filter->effect, "contrast_amount");
     }
     return filter;
 }
@@ -71,6 +98,15 @@ static void face_filter_update(void *data, obs_data_t *settings)
     filter->center_y = (float)obs_data_get_double(settings, "center_y");
     filter->radius = (float)obs_data_get_double(settings, "radius");
     filter->aspect = (float)obs_data_get_double(settings, "aspect");
+    filter->skin_bright = (float)obs_data_get_double(settings, "skin_bright");
+    filter->skin_warmth = (float)obs_data_get_double(settings, "skin_warmth");
+    filter->eye = (float)obs_data_get_double(settings, "eye");
+    filter->nose = (float)obs_data_get_double(settings, "nose");
+    filter->chin = (float)obs_data_get_double(settings, "chin");
+    filter->forehead = (float)obs_data_get_double(settings, "forehead");
+    filter->color = (float)obs_data_get_double(settings, "color");
+    filter->saturation = (float)obs_data_get_double(settings, "saturation");
+    filter->contrast = (float)obs_data_get_double(settings, "contrast");
 }
 
 static obs_properties_t *face_filter_properties(void *)
@@ -79,6 +115,25 @@ static obs_properties_t *face_filter_properties(void *)
     obs_properties_add_float_slider(props, "smooth", "Skin smoothing", 0.0, 1.0, 0.01);
     obs_properties_add_float_slider(props, "slim", "Face slimming", 0.0, 1.0, 0.01);
     obs_properties_add_float_slider(props, "blur", "Background blur", 0.0, 1.0, 0.01);
+
+    obs_properties_t *skin = obs_properties_create();
+    obs_properties_add_float_slider(skin, "skin_bright", "Skin brightness", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(skin, "skin_warmth", "Skin warmth", -1.0, 1.0, 0.01);
+    obs_properties_add_group(props, "skin", OBS_GROUP_NORMAL, "Skin", skin);
+
+    obs_properties_t *shape = obs_properties_create();
+    obs_properties_add_float_slider(shape, "slim", "Face slimming", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "chin", "Chin", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "forehead", "Forehead", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "nose", "Nose slimming", 0.0, 1.0, 0.01);
+    obs_properties_add_float_slider(shape, "eye", "Eye enlargement", 0.0, 1.0, 0.01);
+    obs_properties_add_group(props, "shape", OBS_GROUP_NORMAL, "Face shape", shape);
+
+    obs_properties_t *color = obs_properties_create();
+    obs_properties_add_float_slider(color, "color", "Exposure", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(color, "saturation", "Saturation", -1.0, 1.0, 0.01);
+    obs_properties_add_float_slider(color, "contrast", "Contrast", -1.0, 1.0, 0.01);
+    obs_properties_add_group(props, "color", OBS_GROUP_NORMAL, "Color", color);
 
     obs_properties_t *face = obs_properties_create();
     obs_properties_add_float_slider(face, "center_x", "Face center X", 0.0, 1.0, 0.01);
@@ -98,6 +153,15 @@ static void face_filter_defaults(obs_data_t *settings)
     obs_data_set_default_double(settings, "center_y", 0.42);
     obs_data_set_default_double(settings, "radius", 0.22);
     obs_data_set_default_double(settings, "aspect", 1.25);
+    obs_data_set_default_double(settings, "skin_bright", 0.0);
+    obs_data_set_default_double(settings, "skin_warmth", 0.0);
+    obs_data_set_default_double(settings, "eye", 0.0);
+    obs_data_set_default_double(settings, "nose", 0.0);
+    obs_data_set_default_double(settings, "chin", 0.0);
+    obs_data_set_default_double(settings, "forehead", 0.0);
+    obs_data_set_default_double(settings, "color", 0.0);
+    obs_data_set_default_double(settings, "saturation", 0.0);
+    obs_data_set_default_double(settings, "contrast", 0.0);
 }
 
 static void face_filter_render(void *data, gs_effect_t *)
@@ -119,6 +183,15 @@ static void face_filter_render(void *data, gs_effect_t *)
     gs_effect_set_vec2(filter->face_center_param, &center);
     gs_effect_set_float(filter->face_radius_param, filter->radius);
     gs_effect_set_float(filter->face_aspect_param, filter->aspect);
+    gs_effect_set_float(filter->skin_bright_param, filter->skin_bright);
+    gs_effect_set_float(filter->skin_warmth_param, filter->skin_warmth);
+    gs_effect_set_float(filter->eye_param, filter->eye);
+    gs_effect_set_float(filter->nose_param, filter->nose);
+    gs_effect_set_float(filter->chin_param, filter->chin);
+    gs_effect_set_float(filter->forehead_param, filter->forehead);
+    gs_effect_set_float(filter->color_param, filter->color);
+    gs_effect_set_float(filter->saturation_param, filter->saturation);
+    gs_effect_set_float(filter->contrast_param, filter->contrast);
 
     gs_technique_t *technique = gs_effect_get_technique(filter->effect, "Draw");
     size_t passes = gs_technique_begin(technique);
