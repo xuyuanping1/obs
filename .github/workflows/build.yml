@@ -19,6 +19,7 @@ jobs:
           cp -R "$RUNNER_TEMP/obs-plugintemplate/cmake" "$GITHUB_WORKSPACE/cmake"
           cp "$RUNNER_TEMP/obs-plugintemplate/CMakePresets.json" "$GITHUB_WORKSPACE/CMakePresets.json"
           cp -R "$RUNNER_TEMP/obs-plugintemplate/.github/scripts" "$GITHUB_WORKSPACE/.github/scripts"
+          sed -i '' 's/"arm64;x86_64"/"arm64"/' CMakePresets.json
       - name: Build plugin
         shell: zsh --no-rcs --errexit --pipefail {0}
         env: {CI: "true"}

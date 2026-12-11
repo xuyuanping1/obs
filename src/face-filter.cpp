@@ -51,7 +51,7 @@ static const char *face_filter_name(void *)
     return "Face Camera Beauty";
 }
 
-static void *face_filter_create(obs_data_t *settings, obs_source_t *source)
+static void *face_filter_create(obs_data_t *, obs_source_t *source)
 {
     auto *filter = new face_filter;
     filter->source = source;
@@ -119,7 +119,7 @@ static obs_properties_t *face_filter_properties(void *)
     obs_properties_t *skin = obs_properties_create();
     obs_properties_add_float_slider(skin, "skin_bright", "Skin brightness", -1.0, 1.0, 0.01);
     obs_properties_add_float_slider(skin, "skin_warmth", "Skin warmth", -1.0, 1.0, 0.01);
-    obs_properties_add_group(props, "skin", OBS_GROUP_NORMAL, "Skin", skin);
+    obs_properties_add_group(props, "skin", "Skin", OBS_GROUP_NORMAL, skin);
 
     obs_properties_t *shape = obs_properties_create();
     obs_properties_add_float_slider(shape, "slim", "Face slimming", 0.0, 1.0, 0.01);
@@ -127,20 +127,20 @@ static obs_properties_t *face_filter_properties(void *)
     obs_properties_add_float_slider(shape, "forehead", "Forehead", -1.0, 1.0, 0.01);
     obs_properties_add_float_slider(shape, "nose", "Nose slimming", 0.0, 1.0, 0.01);
     obs_properties_add_float_slider(shape, "eye", "Eye enlargement", 0.0, 1.0, 0.01);
-    obs_properties_add_group(props, "shape", OBS_GROUP_NORMAL, "Face shape", shape);
+    obs_properties_add_group(props, "shape", "Face shape", OBS_GROUP_NORMAL, shape);
 
     obs_properties_t *color = obs_properties_create();
     obs_properties_add_float_slider(color, "color", "Exposure", -1.0, 1.0, 0.01);
     obs_properties_add_float_slider(color, "saturation", "Saturation", -1.0, 1.0, 0.01);
     obs_properties_add_float_slider(color, "contrast", "Contrast", -1.0, 1.0, 0.01);
-    obs_properties_add_group(props, "color", OBS_GROUP_NORMAL, "Color", color);
+    obs_properties_add_group(props, "color", "Color", OBS_GROUP_NORMAL, color);
 
     obs_properties_t *face = obs_properties_create();
     obs_properties_add_float_slider(face, "center_x", "Face center X", 0.0, 1.0, 0.01);
     obs_properties_add_float_slider(face, "center_y", "Face center Y", 0.0, 1.0, 0.01);
     obs_properties_add_float_slider(face, "radius", "Face radius", 0.08, 0.48, 0.01);
     obs_properties_add_float_slider(face, "aspect", "Face aspect", 0.7, 2.0, 0.01);
-    obs_properties_add_group(props, "face_region", OBS_GROUP_NORMAL, "Face region", face);
+    obs_properties_add_group(props, "face_region", "Face region", OBS_GROUP_NORMAL, face);
     return props;
 }
 
@@ -174,8 +174,6 @@ static void face_filter_render(void *data, gs_effect_t *)
     if (!obs_source_process_filter_begin(filter->source, GS_RGBA, OBS_ALLOW_DIRECT_RENDERING))
         return;
 
-    gs_texture_t *texture = obs_source_process_filter_get_target(filter->source);
-    gs_effect_set_texture(filter->image_param, texture);
     gs_effect_set_float(filter->smooth_param, filter->smooth);
     gs_effect_set_float(filter->slim_param, filter->slim);
     gs_effect_set_float(filter->blur_param, filter->blur);
@@ -193,14 +191,6 @@ static void face_filter_render(void *data, gs_effect_t *)
     gs_effect_set_float(filter->saturation_param, filter->saturation);
     gs_effect_set_float(filter->contrast_param, filter->contrast);
 
-    gs_technique_t *technique = gs_effect_get_technique(filter->effect, "Draw");
-    size_t passes = gs_technique_begin(technique);
-    for (size_t i = 0; i < passes; ++i) {
-        gs_technique_begin_pass(technique, i);
-        gs_draw_sprite(texture, 0, 0, 0);
-        gs_technique_end_pass(technique);
-    }
-    gs_technique_end(technique);
     obs_source_process_filter_end(filter->source, filter->effect, 0, 0);
 }
 
