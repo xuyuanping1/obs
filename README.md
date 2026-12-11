@@ -13,6 +13,8 @@ The first release is dependency free and runs on the OBS graphics backend. It pr
 
 The face region is intentionally explicit in this MVP. A landmark provider can be added behind the same shader parameters later (MediaPipe, Vision, or another detector) without changing the OBS integration.
 
+The MediaPipe integration boundary is documented in [docs/MEDIAPIPE_INTEGRATION.md](docs/MEDIAPIPE_INTEGRATION.md). Until the pinned runtime and model are packaged, the plugin safely falls back to the manual face region.
+
 The current controls are the first rendering layer for the broader feature set:
 makeup and stickers will use the same face-region/landmark coordinates, while
 body reshaping and background replacement will use a person-segmentation mask.
