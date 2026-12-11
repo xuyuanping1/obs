@@ -201,8 +201,8 @@ obs_source_info face_filter_info = {
     .get_name = face_filter_name,
     .create = face_filter_create,
     .destroy = face_filter_destroy,
-    .update = face_filter_update,
     .get_defaults = face_filter_defaults,
     .get_properties = face_filter_properties,
+    .update = face_filter_update,
     .video_render = face_filter_render,
 };
