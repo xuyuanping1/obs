@@ -18,18 +18,18 @@ public:
         auto *title = new QLabel(QStringLiteral("人像美颜"), this);
         title->setStyleSheet("font-size: 18px; font-weight: 600; padding: 6px 0;");
         layout->addWidget(title);
-        layout->addWidget(make_slider(layout, "磨皮", "smooth", 35));
-        layout->addWidget(make_slider(layout, "瘦脸", "slim", 20));
-        layout->addWidget(make_slider(layout, "大眼", "eye", 0));
-        layout->addWidget(make_slider(layout, "瘦鼻", "nose", 0));
-        layout->addWidget(make_slider(layout, "肤色亮度", "skin_bright", 0, -100, 100));
-        layout->addWidget(make_slider(layout, "背景虚化", "blur", 35));
+        layout->addWidget(make_slider("磨皮", "smooth", 35));
+        layout->addWidget(make_slider("瘦脸", "slim", 20));
+        layout->addWidget(make_slider("大眼", "eye", 0));
+        layout->addWidget(make_slider("瘦鼻", "nose", 0));
+        layout->addWidget(make_slider("肤色亮度", "skin_bright", 0, -100, 100));
+        layout->addWidget(make_slider("背景虚化", "blur", 35));
         layout->addStretch();
         setMinimumWidth(260);
     }
 
 private:
-    QSlider *make_slider(QVBoxLayout *layout, const QString &label, const char *key,
+    QSlider *make_slider(const QString &label, const char *key,
                          int value, int min = 0, int max = 100) {
         auto *row = new QWidget(this);
         auto *row_layout = new QVBoxLayout(row);
