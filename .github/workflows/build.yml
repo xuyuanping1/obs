@@ -1,0 +1,44 @@
+name: Build OBS Face Camera
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS universal
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare official OBS build tooling
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/obsproject/obs-plugintemplate.git "$RUNNER_TEMP/obs-plugintemplate"
+          cp -R "$RUNNER_TEMP/obs-plugintemplate/cmake" "$GITHUB_WORKSPACE/cmake"
+          cp "$RUNNER_TEMP/obs-plugintemplate/CMakePresets.json" "$GITHUB_WORKSPACE/CMakePresets.json"
+          cp -R "$RUNNER_TEMP/obs-plugintemplate/.github/scripts" "$GITHUB_WORKSPACE/.github/scripts"
+      - name: Build plugin
+        shell: zsh --no-rcs --errexit --pipefail {0}
+        env: {CI: "true"}
+        run: .github/scripts/build-macos --config RelWithDebInfo
+      - uses: actions/upload-artifact@v4
+        with: {name: obs-face-camera-macos-universal, path: release/**}
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare official OBS build tooling
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/obsproject/obs-plugintemplate.git "$env:RUNNER_TEMP/obs-plugintemplate"
+          Copy-Item "$env:RUNNER_TEMP/obs-plugintemplate/cmake" "$env:GITHUB_WORKSPACE/cmake" -Recurse
+          Copy-Item "$env:RUNNER_TEMP/obs-plugintemplate/CMakePresets.json" "$env:GITHUB_WORKSPACE/CMakePresets.json"
+          Copy-Item "$env:RUNNER_TEMP/obs-plugintemplate/.github/scripts" "$env:GITHUB_WORKSPACE/.github/scripts" -Recurse
+      - name: Build plugin
+        shell: pwsh
+        run: .github/scripts/Build-Windows.ps1 -Target x64 -Configuration RelWithDebInfo
+      - uses: actions/upload-artifact@v4
+        with: {name: obs-face-camera-windows-x64, path: release/**}
